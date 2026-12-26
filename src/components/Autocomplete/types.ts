@@ -56,5 +56,4 @@ export type AutocompleteMultipleProps<TOption> =
 	};
 
 export type AutocompleteProps<TOption> =
-	| AutocompleteSingleProps<TOption>
-	| AutocompleteMultipleProps<TOption>;
+	AutocompleteSingleProps<TOption> | AutocompleteMultipleProps<TOption>;

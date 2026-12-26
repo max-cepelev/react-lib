@@ -1,5 +1,12 @@
 # @max-ts/kit
 
+## 1.15.6
+
+### Patch Changes
+
+- Upgrade dependencies and hoist React components
+- Upgrade dependencies and hoist React components
+
 ## 1.15.5
 
 ### Patch Changes

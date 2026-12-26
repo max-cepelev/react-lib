@@ -112,5 +112,4 @@ export type MultipleFileUploaderProps = BaseFileUploaderProps & {
 };
 
 export type FileUploaderProps =
-	| MultipleFileUploaderProps
-	| SingleFileUploaderProps;
+	MultipleFileUploaderProps | SingleFileUploaderProps;

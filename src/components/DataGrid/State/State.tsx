@@ -1,7 +1,22 @@
+import type { ReactNode } from 'react';
 import { ContentState, type ContentStateProps } from '../../ContentState';
 import { Empty } from '../../Empty';
 import type { DataGridEmptyState } from '../types';
 import { cell, container, stateImage } from './styles.css';
+
+const Container = ({
+	columnsLength,
+	children,
+}: {
+	columnsLength: number;
+	children: ReactNode;
+}) => (
+	<tr className={container}>
+		<td className={cell} colSpan={columnsLength}>
+			{children}
+		</td>
+	</tr>
+);
 
 export function State({
 	isLoading,
@@ -22,17 +37,9 @@ export function State({
 	errorState?: ContentStateProps.ErrorState;
 	emptyState?: DataGridEmptyState;
 }) {
-	const Container = ({ children }: { children: React.ReactNode }) => (
-		<tr className={container}>
-			<td className={cell} colSpan={columnsLength}>
-				{children}
-			</td>
-		</tr>
-	);
-
 	if (isLoading) {
 		return (
-			<Container>
+			<Container columnsLength={columnsLength}>
 				<ContentState isLoading>{null}</ContentState>
 			</Container>
 		);
@@ -41,7 +48,7 @@ export function State({
 	if (isEmpty) {
 		const { imgSrc, imgAlt, text, actions } = emptyState;
 		return (
-			<Container>
+			<Container columnsLength={columnsLength}>
 				<Empty>
 					<Empty.Header>
 						{imgSrc && (
@@ -59,7 +66,7 @@ export function State({
 
 	if (isError) {
 		return (
-			<Container>
+			<Container columnsLength={columnsLength}>
 				<ContentState isError errorState={errorState}>
 					{null}
 				</ContentState>

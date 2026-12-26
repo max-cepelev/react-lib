@@ -30,7 +30,7 @@ const config: StorybookConfig = {
 		},
 	],
 	framework: {
-		name: getAbsolutePath('storybook-react-rsbuild') as any,
+		name: getAbsolutePath('storybook-react-rsbuild'),
 		options: {},
 	},
 	typescript: {

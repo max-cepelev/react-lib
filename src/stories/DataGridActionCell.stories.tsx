@@ -39,75 +39,75 @@ const FAKE_DATA = [
 	},
 ];
 
-export const Example = () => {
-	type FakeActionCellProps<TRow> = Pick<DataGridActionCellProps<TRow>, 'row'>;
+type FakeActionCellProps<TRow> = Pick<DataGridActionCellProps<TRow>, 'row'>;
 
-	const FakeActionCell = <TRow,>({ row }: FakeActionCellProps<TRow>) => {
-		const [isEditing, setIsEditing] = useState(false);
-		const [isDeleting, setIsDeleting] = useState(false);
-		const [isSigning, setIsSigning] = useState(false);
+const FakeActionCell = <TRow,>({ row }: FakeActionCellProps<TRow>) => {
+	const [isEditing, setIsEditing] = useState(false);
+	const [isDeleting, setIsDeleting] = useState(false);
+	const [isSigning, setIsSigning] = useState(false);
 
-		const handleEdit = () => {
-			setIsEditing(true);
-		};
-
-		const handleDelete = () => {
-			setIsDeleting(true);
-		};
-
-		const handleSign = () => {
-			setIsSigning(true);
-		};
-
-		useEffect(() => {
-			if (isEditing) {
-				setTimeout(() => setIsEditing(false), 1500);
-			}
-
-			if (isDeleting) {
-				setTimeout(() => setIsDeleting(false), 1500);
-			}
-
-			if (isSigning) {
-				setTimeout(() => setIsSigning(false), 1500);
-			}
-		}, [isEditing, isDeleting, isSigning]);
-
-		// biome-ignore lint/correctness/useExhaustiveDependencies: <>
-		const fakeActions = useMemo(
-			() => ({
-				main: [
-					{
-						icon: <Edit />,
-						name: 'Редактировать',
-						loading: isEditing,
-						onClick: handleEdit,
-					},
-					{
-						icon: <Trash />,
-						name: 'Удалить',
-						loading: isDeleting,
-						loadingNote: 'Происходит удаление',
-						isBlockingOperation: true,
-						onClick: handleDelete,
-					},
-				],
-				secondary: [
-					{
-						name: 'Подписать',
-						loading: isSigning,
-						loadingNote: 'Происходит подписание',
-						isBlockingOperation: true,
-						onClick: handleSign,
-					},
-				],
-			}),
-			[isEditing, isDeleting, isSigning],
-		);
-
-		return <DataGridActionCell actions={fakeActions} row={row} />;
+	const handleEdit = () => {
+		setIsEditing(true);
 	};
 
+	const handleDelete = () => {
+		setIsDeleting(true);
+	};
+
+	const handleSign = () => {
+		setIsSigning(true);
+	};
+
+	useEffect(() => {
+		if (isEditing) {
+			setTimeout(() => setIsEditing(false), 1500);
+		}
+
+		if (isDeleting) {
+			setTimeout(() => setIsDeleting(false), 1500);
+		}
+
+		if (isSigning) {
+			setTimeout(() => setIsSigning(false), 1500);
+		}
+	}, [isEditing, isDeleting, isSigning]);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: <>
+	const fakeActions = useMemo(
+		() => ({
+			main: [
+				{
+					icon: <Edit />,
+					name: 'Редактировать',
+					loading: isEditing,
+					onClick: handleEdit,
+				},
+				{
+					icon: <Trash />,
+					name: 'Удалить',
+					loading: isDeleting,
+					loadingNote: 'Происходит удаление',
+					isBlockingOperation: true,
+					onClick: handleDelete,
+				},
+			],
+			secondary: [
+				{
+					name: 'Подписать',
+					loading: isSigning,
+					loadingNote: 'Происходит подписание',
+					isBlockingOperation: true,
+					onClick: handleSign,
+				},
+			],
+		}),
+		[isEditing, isDeleting, isSigning],
+	);
+
+	return <DataGridActionCell actions={fakeActions} row={row} />;
+};
+
+export const Example = () => {
 	const columns: DataGridColumns<DataType> = [
 		{
 			field: 'documentName',

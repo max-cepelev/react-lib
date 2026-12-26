@@ -1,6 +1,11 @@
 import { clsx } from 'clsx';
 import { type Key, type ReactNode, useCallback, useRef, useState } from 'react';
-import { type ListRange, Virtuoso, type VirtuosoHandle } from 'react-virtuoso';
+import {
+	type ContextProp,
+	type ListRange,
+	Virtuoso,
+	type VirtuosoHandle,
+} from 'react-virtuoso';
 import { ContentState, type ContentStateProps } from '../ContentState';
 import { ITEM_CLASSNAME, OVERSCAN_COUNT } from './constants';
 import { EndData } from './EndData';
@@ -9,6 +14,24 @@ import { Loader } from './Loader';
 import { NoData } from './NoData';
 import { ScrollToTopButton } from './ScrollToTopButton';
 import { itemClass, list } from './styles.css';
+
+type DataListFooterContext = {
+	isLoading?: boolean;
+	isError?: boolean;
+	isEndReached?: boolean;
+	endOfScrollMsg?: string;
+	onRetry: () => void;
+};
+
+const Footer = ({
+	context: { isLoading, isError, isEndReached, endOfScrollMsg, onRetry },
+}: ContextProp<DataListFooterContext>) => (
+	<>
+		{isLoading && <Loader />}
+		{isError && <ErrorState onRetry={onRetry} />}
+		{isEndReached && <EndData endOfScrollMsg={endOfScrollMsg} />}
+	</>
+);
 
 // Дженерик получает из типа только обязательные поля и возвращает их как union
 type RequiredKeys<T> = {
@@ -142,6 +165,13 @@ export const DataList = <TDataItem extends Record<string, unknown>>({
 				overscan={OVERSCAN_COUNT}
 				endReached={handleEndReach}
 				rangeChanged={handleRangeChanged}
+				context={{
+					isLoading,
+					isError,
+					isEndReached,
+					endOfScrollMsg,
+					onRetry,
+				}}
 				itemContent={(index, item) => (
 					<li key={item[keyId] as Key}>
 						{itemContent?.(item, {
@@ -150,15 +180,7 @@ export const DataList = <TDataItem extends Record<string, unknown>>({
 						})}
 					</li>
 				)}
-				components={{
-					Footer: () => (
-						<>
-							{isLoading && <Loader />}
-							{isError && <ErrorState onRetry={onRetry} />}
-							{isEndReached && <EndData endOfScrollMsg={endOfScrollMsg} />}
-						</>
-					),
-				}}
+				components={{ Footer }}
 			/>
 			<ScrollToTopButton
 				isVisible={isStickyButtonActive}

@@ -58,6 +58,38 @@ const rows = [
 	{ id: 3, name: 'Charlie' },
 ];
 
+type TestRow = (typeof rows)[number];
+
+const SelectionExample = ({
+	controlled,
+	columns,
+	onSelectRow,
+}: {
+	controlled: boolean;
+	columns: DataGridColumns<TestRow>;
+	onSelectRow: (selectedRows: TestRow[]) => void;
+}) => {
+	const [selectedRowIds, setSelectedRowIds] = useState<DataGridRowId[]>([]);
+	return (
+		<DataGrid
+			rows={rows}
+			columns={columns}
+			keyId="id"
+			isRowSelectionEnabled
+			selectedRowIds={controlled ? selectedRowIds : undefined}
+			onSelectedRowIdsChange={(ids) => setSelectedRowIds(ids)}
+			onSelectRow={onSelectRow}
+		/>
+	);
+};
+
+const Editor = ({ name }: { name: string }) => (
+	<label>
+		{name}
+		<input aria-label="Draft" defaultValue={name} />
+	</label>
+);
+
 describe('DataGrid selection rendering', () => {
 	it('keeps the row handler stable and reads the latest selection and callbacks', () => {
 		const columns: DataGridColumns<(typeof rows)[number]> = [];
@@ -126,28 +158,16 @@ describe('DataGrid selection rendering', () => {
 	it.each([false, true])(
 		'keeps data cells unchanged when toggling selection (controlled: %s)',
 		(controlled) => {
-			const renderCell = vi.fn((row: (typeof rows)[number]) => row.name);
+			const renderCell = vi.fn((row: TestRow) => row.name);
 			const onSelectRow = vi.fn();
-			const columns: DataGridColumns<(typeof rows)[number]> = [
-				{ label: 'Name', renderCell },
-			];
-			const Example = () => {
-				const [selectedRowIds, setSelectedRowIds] = useState<DataGridRowId[]>(
-					[],
-				);
-				return (
-					<DataGrid
-						rows={rows}
-						columns={columns}
-						keyId="id"
-						isRowSelectionEnabled
-						selectedRowIds={controlled ? selectedRowIds : undefined}
-						onSelectedRowIdsChange={(ids) => setSelectedRowIds(ids)}
-						onSelectRow={onSelectRow}
-					/>
-				);
-			};
-			render(<Example />);
+			const columns: DataGridColumns<TestRow> = [{ label: 'Name', renderCell }];
+			render(
+				<SelectionExample
+					controlled={controlled}
+					columns={columns}
+					onSelectRow={onSelectRow}
+				/>,
+			);
 			expect(renderCell).toHaveBeenCalledTimes(rows.length);
 			renderCell.mockClear();
 			vi.mocked(useRowLogic).mockClear();
@@ -182,13 +202,7 @@ describe('DataGrid selection rendering', () => {
 	);
 
 	it('updates changed data and columns without remounting cell content', () => {
-		const Editor = ({ name }: { name: string }) => (
-			<label>
-				{name}
-				<input aria-label="Draft" defaultValue={name} />
-			</label>
-		);
-		const renderCell = vi.fn((row: (typeof rows)[number], index: number) => (
+		const renderCell = vi.fn((row: TestRow, index: number) => (
 			<Editor name={`${index}: ${row.name}`} />
 		));
 		const columns: DataGridColumns<(typeof rows)[number]> = [

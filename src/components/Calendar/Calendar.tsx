@@ -1,6 +1,9 @@
 import clsx from 'clsx';
 import {
+	type CaptionLabelProps,
 	DayPicker,
+	type NextMonthButtonProps,
+	type PreviousMonthButtonProps,
 	type PropsBase,
 	type PropsMulti,
 	type PropsMultiRequired,
@@ -40,6 +43,34 @@ export type CalendarProps = PropsBase &
 		  }
 	);
 
+const PreviousMonthButton = ({
+	className,
+	color,
+	...props
+}: PreviousMonthButtonProps) => (
+	<Button
+		className={clsx(styles.monthButton, className)}
+		variant="ghost"
+		{...props}
+	/>
+);
+
+const NextMonthButton = ({
+	className,
+	color,
+	...props
+}: NextMonthButtonProps) => (
+	<Button
+		className={clsx(styles.monthButton, className)}
+		variant="ghost"
+		{...props}
+	/>
+);
+
+const CaptionLabel = ({ className, color, ...props }: CaptionLabelProps) => (
+	<Typography transform="capitalize" className={className} {...props} />
+);
+
 export const Calendar = ({
 	className,
 	classNames,
@@ -66,23 +97,9 @@ export const Calendar = ({
 			components={{
 				DayButton,
 				Dropdown,
-				PreviousMonthButton: ({ className, color, ...props }) => (
-					<Button
-						className={clsx(styles.monthButton, className)}
-						variant="ghost"
-						{...props}
-					/>
-				),
-				NextMonthButton: ({ className, color, ...props }) => (
-					<Button
-						className={clsx(styles.monthButton, className)}
-						variant="ghost"
-						{...props}
-					/>
-				),
-				CaptionLabel: ({ className, color, ...props }) => (
-					<Typography transform="capitalize" className={className} {...props} />
-				),
+				PreviousMonthButton,
+				NextMonthButton,
+				CaptionLabel,
 				...components,
 			}}
 		/>

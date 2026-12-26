@@ -54,6 +54,7 @@ pnpm build:storybook
 ```
 
 Собирает Storybook для публикации.
+
 ```bash
 pnpm test
 ```

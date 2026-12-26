@@ -1,4 +1,5 @@
 ---
+
 name: build-max-ts-kit-components
 description: Enforce the @max-ts/kit React component architecture when creating, migrating, refactoring, or reviewing code in src/components and src/stories. Use for component boundaries, useLogic extraction, nested components, local hooks and utilities, props and structural types, Base UI composition, Vanilla Extract styles, public exports, Storybook stories, and related tests.
 ---

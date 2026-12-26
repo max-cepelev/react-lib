@@ -5,15 +5,18 @@ This file provides guidance to WARP (warp.dev) when working with code in this re
 ## Development Commands
 
 ### Core Development
+
 - `pnpm build` - Build the library using Rslib
 - `pnpm dev` - Start development server with hot reload
 - `pnpm preview` - Preview the built library
 
 ### Storybook (Component Development)
+
 - `pnpm storybook` - Run Storybook dev server on port 6006
 - `pnpm build:storybook` - Build Storybook for production
 
 ### Code Quality
+
 - `pnpm lint` - Run Biome linter and formatter checks
 - `pnpm lint:fix` - Auto-fix linting and formatting issues
 - `pnpm lint:types` - Run TypeScript type checking without emitting files
@@ -23,6 +26,7 @@ This file provides guidance to WARP (warp.dev) when working with code in this re
 This is a React component library (`@max-ts/kit`) built with modern tooling for React v19. The library uses a design system approach with comprehensive theming and styling.
 
 ### Key Technologies
+
 - **Build Tool**: Rslib (Rsbuild-based) for library bundling
 - **Styling**: Vanilla Extract CSS-in-TypeScript for type-safe styling
 - **Component Development**: Storybook for component documentation and testing
@@ -46,6 +50,7 @@ This is a React component library (`@max-ts/kit`) built with modern tooling for 
 ### Design System
 
 The library uses a comprehensive design system defined in `src/theme/theme.css.ts`:
+
 - **Colors**: Primary, secondary, semantic colors (error, success, warning, info)
 - **Spacing**: Consistent spacing scale (1-20 in rem units)
 - **Typography**: Font sizes, weights, and line heights
@@ -55,6 +60,7 @@ The library uses a comprehensive design system defined in `src/theme/theme.css.t
 ### Component Architecture
 
 Components follow a consistent pattern:
+
 1. TypeScript component with typed props extending the underlying primitive or HTML element props
 2. Vanilla Extract styles with theme integration
 3. Compound components expose subparts as static properties on the root component, e.g. `DropdownMenu.Trigger`
@@ -65,6 +71,7 @@ Components follow a consistent pattern:
 ### Path Aliases
 
 The project uses TypeScript path mapping:
+
 - `~/components` → `src/components/index.ts`
 - `~/form` → `src/form/index.ts`
 - `~/utils` → `src/utils.ts`
@@ -116,6 +123,7 @@ When creating a new component, follow this structure:
 7. **Export component** in `src/components/index.ts`
 
 Example component structure:
+
 ```typescript
 // ComponentName.tsx
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
@@ -152,9 +160,9 @@ export { ComponentName };
 import type { Menu } from '@base-ui/react/menu';
 
 export namespace ComponentNameProps {
-  export type Root = Menu.Root.Props;
-  export type Trigger = Menu.Trigger.Props;
-  export type Content = Menu.Popup.Props;
+	export type Root = Menu.Root.Props;
+	export type Trigger = Menu.Trigger.Props;
+	export type Content = Menu.Popup.Props;
 }
 ```
 
@@ -165,14 +173,15 @@ import { theme } from '~/theme';
 import { spacing } from '~/utils';
 
 const base = style({
-  padding: spacing(2, 4),
-  borderRadius: theme.borderRadius.md,
-  fontSize: theme.fontSize.base,
-  color: theme.colors.text.primary,
+	padding: spacing(2, 4),
+	borderRadius: theme.borderRadius.md,
+	fontSize: theme.fontSize.base,
+	color: theme.colors.text.primary,
 });
 ```
 
 When working with this codebase:
+
 - Always use theme tokens instead of hardcoded values
 - Use `spacing()` and `negativeSpacing()` from `~/utils` for padding/margins
 - Follow the component folder structure pattern
@@ -185,31 +194,33 @@ When working with this codebase:
 ### Vanilla Extract Styling Rules
 
 **CRITICAL**: Vanilla Extract has strict selector rules:
+
 - **DO NOT** use child element selectors in `style()` selectors, e.g. `& a`, `& p`, `& > div`
 - **DO** use `globalStyle()` for styling child elements within a component
 - Selectors in `style()` must target the `&` character (current class) with modifiers only, e.g. `&:hover`, `&:focus-visible`, `&[data-state="open"]`
-- For child element styling, use `globalStyle(\`${parentClass} child\`, { ... })` instead of `selectors: { '& child': { ... } }`
+- For child element styling, use `globalStyle(\`${parentClass} child\`, { ... })`instead of`selectors: { '& child': { ... } }`
 
 Example:
+
 ```typescript
 // ❌ WRONG - will cause build error
 const content = style({
-  selectors: {
-    '& a': { color: 'blue' },  // Invalid!
-    '& p:not(:last-child)': { marginBottom: '1rem' }  // Invalid!
-  }
+	selectors: {
+		'& a': { color: 'blue' }, // Invalid!
+		'& p:not(:last-child)': { marginBottom: '1rem' }, // Invalid!
+	},
 });
 
 // ✅ CORRECT - use globalStyle for child elements
 const content = style({
-  padding: spacing(2),
+	padding: spacing(2),
 });
 
 globalStyle(`${content} a`, {
-  color: theme.colors.primary,
+	color: theme.colors.primary,
 });
 
 globalStyle(`${content} p:not(:last-child)`, {
-  marginBottom: spacing(4),
+	marginBottom: spacing(4),
 });
 ```
