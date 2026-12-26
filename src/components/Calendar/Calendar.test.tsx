@@ -3,6 +3,7 @@ import type { ButtonHTMLAttributes, HTMLAttributes } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('./styles.css', () => ({
+	chevron: 'calendar-chevron',
 	dropdownNav: 'calendar-dropdown',
 	dropdowns: 'calendar-dropdowns',
 	month: 'calendar-month',

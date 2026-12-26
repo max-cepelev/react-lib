@@ -89,7 +89,7 @@ export const buttonVariants = styleVariants<
 	},
 	destructive: {
 		backgroundColor: theme.colors.error,
-		color: theme.colors.foreground.primary,
+		color: theme.colors.foreground.destructive,
 		':hover': {
 			backgroundColor: `color-mix(in oklch, ${theme.colors.error} 85%, transparent)`,
 		},

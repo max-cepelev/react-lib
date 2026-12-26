@@ -1,6 +1,8 @@
 import {
+	assignVars,
 	createGlobalTheme,
 	createGlobalThemeContract,
+	globalStyle,
 } from '@vanilla-extract/css';
 
 export const theme = createGlobalThemeContract({
@@ -22,6 +24,7 @@ export const theme = createGlobalThemeContract({
 		foreground: {
 			primary: 'colors-foreground-primary',
 			secondary: 'colors-foreground-secondary',
+			destructive: 'colors-foreground-destructive',
 		},
 		text: {
 			primary: 'colors-text-primary',
@@ -81,33 +84,90 @@ export const theme = createGlobalThemeContract({
 	},
 });
 
-createGlobalTheme(':root', theme, {
-	colors: {
-		primary: 'oklch(0.27 0.00 0)',
-		secondary: 'oklch(0.45 0.03 257)',
-		border: 'oklch(0.92 0.00 0)',
-		error: 'oklch(0.64 0.21 25)',
-		success: 'oklch(0.63 0.17 149)',
-		warning: 'oklch(0.80 0.16 86)',
-		info: 'oklch(0.6 0.19 250)',
-		background: {
-			tooltip: 'oklch(0.37 0.00 0)',
-			paper: '#FFFFFF',
-			element: 'oklch(0.97 0.00 265)',
-			elementHover: 'oklch(0.96 0 0)',
-			sidebar: 'oklch(0.9851 0 0)',
-		},
-		foreground: {
-			primary: 'oklch(0.98 0.003 264)',
-			secondary: 'oklch(0.18 0.02 264)',
-		},
-		text: {
-			primary: 'oklch(0.21 0.03 265)',
-			secondary: 'oklch(0.37 0.03 260)',
-			disabled: 'oklch(0.55 0.02 264)',
-			hint: 'oklch(0.71 0.02 261)',
-		},
+const lightColors = {
+	primary: 'oklch(0.27 0.00 0)',
+	secondary: 'oklch(0.45 0.03 257)',
+	border: 'oklch(0.92 0.00 0)',
+	error: 'oklch(0.64 0.21 25)',
+	success: 'oklch(0.63 0.17 149)',
+	warning: 'oklch(0.80 0.16 86)',
+	info: 'oklch(0.6 0.19 250)',
+	background: {
+		tooltip: 'oklch(0.37 0.00 0)',
+		paper: '#FFFFFF',
+		element: 'oklch(0.97 0.00 265)',
+		elementHover: 'oklch(0.96 0 0)',
+		sidebar: 'oklch(0.9851 0 0)',
 	},
+	foreground: {
+		primary: 'oklch(0.98 0.003 264)',
+		secondary: 'oklch(0.18 0.02 264)',
+		destructive: 'oklch(0.98 0.003 264)',
+	},
+	text: {
+		primary: 'oklch(0.21 0.03 265)',
+		secondary: 'oklch(0.37 0.03 260)',
+		disabled: 'oklch(0.55 0.02 264)',
+		hint: 'oklch(0.71 0.02 261)',
+	},
+};
+
+const lightElevation = {
+	1: '0px 1px 3px 0px rgba(0, 0, 0, 0.1), 0px 1px 2px -1px rgba(0, 0, 0, 0.06)',
+	2: '0px 2px 6px 0px rgba(0, 0, 0, 0.1), 0px 1px 3px -1px rgba(0, 0, 0, 0.08)',
+	3: '0px 4px 10px 0px rgba(0, 0, 0, 0.1), 0px 2px 4px -1px rgba(0, 0, 0, 0.06)',
+	4: '0px 6px 16px 0px rgba(0, 0, 0, 0.1), 0px 3px 6px -2px rgba(0, 0, 0, 0.06)',
+	6: '0px 10px 24px 0px rgba(0, 0, 0, 0.12), 0px 4px 8px -2px rgba(0, 0, 0, 0.08)',
+};
+
+const darkColors = {
+	primary: 'oklch(0.92 0.004 265)',
+	secondary: 'oklch(0.70 0.02 261)',
+	border: 'oklch(0.36 0.01 265)',
+	error: 'oklch(0.64 0.21 25)',
+	success: 'oklch(0.68 0.17 149)',
+	warning: 'oklch(0.82 0.16 86)',
+	info: 'oklch(0.68 0.17 250)',
+	background: {
+		tooltip: 'oklch(0.92 0.004 265)',
+		paper: 'oklch(0.15 0.01 265)',
+		element: 'oklch(0.22 0.01 265)',
+		elementHover: 'oklch(0.27 0.01 265)',
+		sidebar: 'oklch(0.18 0.01 265)',
+	},
+	foreground: {
+		primary: 'oklch(0.21 0.03 265)',
+		secondary: 'oklch(0.95 0.005 265)',
+		destructive: 'oklch(0.98 0.003 264)',
+	},
+	text: {
+		primary: 'oklch(0.95 0.005 265)',
+		secondary: 'oklch(0.71 0.02 261)',
+		disabled: 'oklch(0.50 0.02 264)',
+		hint: 'oklch(0.55 0.02 261)',
+	},
+};
+
+const darkElevation = {
+	1: '0px 1px 3px 0px rgba(0, 0, 0, 0.4), 0px 1px 2px -1px rgba(0, 0, 0, 0.3)',
+	2: '0px 2px 6px 0px rgba(0, 0, 0, 0.45), 0px 1px 3px -1px rgba(0, 0, 0, 0.35)',
+	3: '0px 4px 10px 0px rgba(0, 0, 0, 0.5), 0px 2px 4px -1px rgba(0, 0, 0, 0.35)',
+	4: '0px 6px 16px 0px rgba(0, 0, 0, 0.55), 0px 3px 6px -2px rgba(0, 0, 0, 0.4)',
+	6: '0px 10px 24px 0px rgba(0, 0, 0, 0.6), 0px 4px 8px -2px rgba(0, 0, 0, 0.45)',
+};
+
+const darkThemeVars = {
+	...assignVars(theme.colors, darkColors),
+	...assignVars(theme.elevation, darkElevation),
+};
+
+const lightThemeVars = {
+	...assignVars(theme.colors, lightColors),
+	...assignVars(theme.elevation, lightElevation),
+};
+
+createGlobalTheme(':root', theme, {
+	colors: lightColors,
 	spacing: {
 		1: '0.25rem',
 		2: '0.5rem',
@@ -121,13 +181,7 @@ createGlobalTheme(':root', theme, {
 		16: '4rem',
 		20: '5rem',
 	},
-	elevation: {
-		1: '0px 1px 3px 0px rgba(0, 0, 0, 0.1), 0px 1px 2px -1px rgba(0, 0, 0, 0.06)',
-		2: '0px 2px 6px 0px rgba(0, 0, 0, 0.1), 0px 1px 3px -1px rgba(0, 0, 0, 0.08)',
-		3: '0px 4px 10px 0px rgba(0, 0, 0, 0.1), 0px 2px 4px -1px rgba(0, 0, 0, 0.06)',
-		4: '0px 6px 16px 0px rgba(0, 0, 0, 0.1), 0px 3px 6px -2px rgba(0, 0, 0, 0.06)',
-		6: '0px 10px 24px 0px rgba(0, 0, 0, 0.12), 0px 4px 8px -2px rgba(0, 0, 0, 0.08)',
-	},
+	elevation: lightElevation,
 	fontSize: {
 		xs: '0.75rem',
 		sm: '0.875rem',
@@ -159,6 +213,31 @@ createGlobalTheme(':root', theme, {
 	},
 });
 
+globalStyle(':root', {
+	colorScheme: 'light',
+});
+
+globalStyle(':root:not(.light):not([data-theme="light"])', {
+	'@media': {
+		'(prefers-color-scheme: dark)': {
+			colorScheme: 'dark',
+			vars: darkThemeVars,
+		},
+	},
+});
+
+globalStyle('.light, [data-theme="light"]', {
+	colorScheme: 'light',
+	vars: lightThemeVars,
+});
+
+globalStyle('.dark, [data-theme="dark"]', {
+	colorScheme: 'dark',
+	vars: darkThemeVars,
+});
+
 export type Theme = typeof theme;
+
+export type ThemeMode = 'light' | 'dark' | 'system';
 
 export type SpacingKey = keyof Theme['spacing'];

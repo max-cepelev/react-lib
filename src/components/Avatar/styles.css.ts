@@ -16,7 +16,7 @@ export const root = style({
 			inset: 0,
 			borderRadius: 'inherit',
 			border: `1px solid ${theme.colors.border}`,
-			mixBlendMode: 'darken',
+			pointerEvents: 'none',
 		},
 		'&[data-size="small"]': {
 			width: theme.spacing[6],

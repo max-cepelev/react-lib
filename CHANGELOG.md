@@ -1,5 +1,11 @@
 # @max-ts/kit
 
+## 1.16.0
+
+### Minor Changes
+
+- Support light, dark and system themes
+
 ## 1.15.6
 
 ### Patch Changes

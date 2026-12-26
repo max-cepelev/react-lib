@@ -15,7 +15,7 @@ export const root = style({
 	selectors: {
 		'&:focus-visible': {
 			outline: 'none',
-			boxShadow: `0 0 0 2px ${theme.colors.background}, 0 0 0 4px ${theme.colors.primary}`,
+			boxShadow: `0 0 0 2px ${theme.colors.background.paper}, 0 0 0 4px ${theme.colors.primary}`,
 		},
 		'&:disabled': {
 			cursor: 'not-allowed',

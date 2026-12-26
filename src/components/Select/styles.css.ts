@@ -22,14 +22,24 @@ export const trigger = style({
 	backgroundColor: theme.colors.background.paper,
 	fontSize: theme.fontSize.sm,
 	lineHeight: theme.lineHeight.tight,
-	transition: 'border-color 0.2s, box-shadow 0.2s',
+	transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
 	color: theme.colors.text.primary,
 	cursor: 'pointer',
 
 	selectors: {
-		'&:focus': {
+		'&:hover:not(:disabled):not([aria-disabled="true"])': {
+			borderColor: theme.colors.primary,
+		},
+		'&:focus, &:focus-visible, &[data-popup-open]': {
 			outline: 'none',
 			borderColor: theme.colors.primary,
+		},
+		'&:focus-visible': {
+			boxShadow: `0 0 0 3px color-mix(in oklch, ${theme.colors.primary} 20%, transparent)`,
+		},
+		'&[aria-invalid="true"]': {
+			borderColor: theme.colors.error,
+			boxShadow: `0 0 0 3px color-mix(in oklch, ${theme.colors.error} 20%, transparent)`,
 		},
 		'&:disabled': {
 			cursor: 'not-allowed',
@@ -186,7 +196,7 @@ export const content = style({
 	border: `1px solid ${theme.colors.border}`,
 	backgroundColor: theme.colors.background.paper,
 	color: theme.colors.text.primary,
-	boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+	boxShadow: theme.elevation[2],
 
 	selectors: {
 		'&[data-open]': {

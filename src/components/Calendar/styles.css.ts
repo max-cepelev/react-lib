@@ -18,9 +18,27 @@ export const monthButton = style(
 		width: theme.spacing[8],
 		height: theme.spacing[8],
 		padding: theme.spacing[2],
+		color: theme.colors.text.primary,
+		selectors: {
+			'&[aria-disabled="true"]': {
+				pointerEvents: 'none',
+				opacity: 0.5,
+			},
+		},
 	},
 	'monthButton',
 );
+
+export const chevron = style(
+	{
+		flexShrink: 0,
+	},
+	'chevron',
+);
+
+globalStyle(`${monthButton} svg`, {
+	color: 'currentColor',
+});
 
 export const months = style(
 	{

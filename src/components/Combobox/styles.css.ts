@@ -77,24 +77,8 @@ export const controlButton = style({
 
 export const inputGroup = style({
 	width: 'auto',
-	border: 0,
-	outline: `1px solid ${theme.colors.border}`,
-	transition: 'outline-color 0.2s ease, box-shadow 0.2s ease',
-
-	':hover': {
-		outlineColor: theme.colors.primary,
-	},
-	':focus-within': {
-		outlineColor: theme.colors.primary,
-	},
 
 	selectors: {
-		'&:has([disabled])': {
-			outlineColor: theme.colors.border,
-		},
-		'&:has([aria-invalid="true"])': {
-			outlineColor: theme.colors.error,
-		},
 		'&[data-size="small"]': {
 			height: `calc(${theme.spacing[6]} + ${theme.spacing[1]})`,
 			minHeight: `calc(${theme.spacing[6]} + ${theme.spacing[1]})`,
@@ -253,23 +237,28 @@ export const chips = style({
 	flexWrap: 'wrap',
 	alignItems: 'center',
 	gap: theme.spacing[1],
-	outline: `1px solid ${theme.colors.border}`,
+	border: `1px solid ${theme.colors.border}`,
 	borderRadius: theme.borderRadius.md,
 	backgroundClip: 'padding-box',
 	padding: `${theme.spacing[1]} ${theme.spacing[2]}`,
 	fontSize: theme.fontSize.sm,
-	transition: 'outline-color 0.2s ease, box-shadow 0.2s ease',
+	transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
 
 	selectors: {
 		'&:hover': {
-			outlineColor: theme.colors.primary,
+			borderColor: theme.colors.primary,
 		},
 		'&:focus-within': {
-			outlineColor: theme.colors.primary,
+			borderColor: theme.colors.primary,
 			boxShadow: `0 0 0 3px color-mix(in oklch, ${theme.colors.primary} 20%, transparent)`,
 		},
+		'&:has([disabled])': {
+			opacity: 0.5,
+			backgroundColor: theme.colors.background.element,
+			borderColor: theme.colors.border,
+		},
 		'&:has([aria-invalid="true"])': {
-			outlineColor: theme.colors.error,
+			borderColor: theme.colors.error,
 			boxShadow: `0 0 0 3px color-mix(in oklch, ${theme.colors.error} 20%, transparent)`,
 		},
 		'&[data-size="small"]': {

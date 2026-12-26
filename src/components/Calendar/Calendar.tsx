@@ -1,6 +1,13 @@
 import clsx from 'clsx';
 import {
+	ChevronDownIcon,
+	ChevronLeftIcon,
+	ChevronRightIcon,
+	ChevronUpIcon,
+} from 'lucide-react';
+import {
 	type CaptionLabelProps,
+	type ChevronProps,
 	DayPicker,
 	type NextMonthButtonProps,
 	type PreviousMonthButtonProps,
@@ -71,6 +78,29 @@ const CaptionLabel = ({ className, color, ...props }: CaptionLabelProps) => (
 	<Typography transform="capitalize" className={className} {...props} />
 );
 
+const Chevron = ({
+	className,
+	orientation = 'left',
+	size = 16,
+	style,
+}: ChevronProps) => {
+	const Icon = {
+		down: ChevronDownIcon,
+		left: ChevronLeftIcon,
+		right: ChevronRightIcon,
+		up: ChevronUpIcon,
+	}[orientation];
+
+	return (
+		<Icon
+			aria-hidden="true"
+			className={clsx(styles.chevron, className)}
+			size={size}
+			style={style}
+		/>
+	);
+};
+
 export const Calendar = ({
 	className,
 	classNames,
@@ -95,6 +125,7 @@ export const Calendar = ({
 				dropdowns: clsx(styles.dropdowns, classNames?.dropdowns),
 			}}
 			components={{
+				Chevron,
 				DayButton,
 				Dropdown,
 				PreviousMonthButton,

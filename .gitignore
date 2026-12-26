@@ -1,5 +1,6 @@
 node_modules/
 lib/
+storybook-static/
 
 pnpm-lock.yaml
 

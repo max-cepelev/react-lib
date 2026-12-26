@@ -68,7 +68,7 @@ export const badgeVariants = styleVariants<
 	destructive: {
 		borderColor: 'transparent',
 		backgroundColor: theme.colors.error,
-		color: theme.colors.foreground.primary,
+		color: theme.colors.foreground.destructive,
 		selectors: {
 			'a&:hover': {
 				backgroundColor: `color-mix(in oklch, ${theme.colors.error} 90%, transparent)`,

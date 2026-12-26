@@ -34,14 +34,11 @@ export const itemClass = style({
 	selectors: {
 		'&:focus-visible': {
 			borderColor: theme.colors.background.elementHover,
-			boxShadow: `0 0 0 3px ${theme.colors.background.elementHover}80`, // 50% прозрачность
+			boxShadow: `0 0 0 3px color-mix(in oklch, ${theme.colors.background.elementHover} 50%, transparent)`,
 		},
 		'&[aria-invalid="true"]': {
 			borderColor: theme.colors.error,
-			boxShadow: `0 0 0 3px ${theme.colors.error}33`, // ~20% прозрачность
-		},
-		'&[aria-invalid="true"].dark': {
-			boxShadow: `0 0 0 3px ${theme.colors.error}66`, // ~40% прозрачность
+			boxShadow: `0 0 0 3px color-mix(in oklch, ${theme.colors.error} 25%, transparent)`,
 		},
 		'&:disabled': {
 			opacity: 0.5,
