@@ -52,6 +52,13 @@ export const RestrictedDates = () => {
 
 export const States = () => (
 	<div style={{ display: 'grid', gap: 16, width: 320 }}>
+		<DatePicker label="Обязательная дата" required fullWidth />
+		<DatePicker
+			label="Только для чтения"
+			defaultValue={new Date(2026, 0, 15)}
+			readOnly
+			fullWidth
+		/>
 		<DatePicker label="Недоступная дата" disabled fullWidth />
 		<DatePicker
 			label="Дата с ошибкой"
@@ -59,6 +66,14 @@ export const States = () => (
 			helperText="Укажите дату"
 			fullWidth
 		/>
+	</div>
+);
+
+export const Sizes = () => (
+	<div style={{ display: 'grid', gap: 16, width: 320 }}>
+		<DatePicker label="Small" size="small" fullWidth />
+		<DatePicker label="Medium" size="medium" fullWidth />
+		<DatePicker label="Large" size="large" fullWidth />
 	</div>
 );
 

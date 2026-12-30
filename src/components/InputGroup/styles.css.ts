@@ -21,7 +21,7 @@ export const root = style({
 		boxShadow: `0 0 0 3px color-mix(in oklch, ${theme.colors.primary} 20%, transparent)`,
 	},
 	selectors: {
-		'&:has([disabled])': {
+		'&:has(input:disabled, textarea:disabled)': {
 			opacity: 0.5,
 			backgroundColor: theme.colors.background.element,
 			borderColor: theme.colors.border,

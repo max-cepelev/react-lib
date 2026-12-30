@@ -8,6 +8,7 @@ import {
 	useEffect,
 	useId,
 	useMemo,
+	useRef,
 	useState,
 } from 'react';
 import type { OnSelectHandler } from 'react-day-picker';
@@ -21,84 +22,109 @@ import {
 	parseDateInput,
 } from '../utils';
 
-const assignRef = <T>(ref: React.Ref<T> | undefined, value: T | null) => {
-	if (typeof ref === 'function') {
-		ref(value);
-	} else if (ref) {
-		ref.current = value;
-	}
-};
-
 export const useLogic = (props: DatePickerProps) => {
 	const {
+		calendarIcon: _calendarIcon,
 		calendarProps,
+		className: _className,
 		closeOnSelect = true,
+		contentProps: _contentProps,
 		defaultMonth,
 		defaultOpen = false,
 		defaultValue = null,
 		disabled = false,
+		error = false,
 		formatDate = formatDateInput,
+		fullWidth: _fullWidth,
+		helperText,
 		inputId: inputIdProp,
 		inputProps,
-		inputRef,
+		inputRef: _inputRef,
 		invalidDateMessage = 'Некорректная дата',
+		label: _label,
 		max,
 		min,
 		month: monthProp,
+		name: _name,
 		onMonthChange,
 		onOpenChange,
 		onValueChange,
 		open: openProp,
+		openCalendarLabel: _openCalendarLabel,
 		parseDate = parseDateInput,
+		placeholder: _placeholder,
+		popoverProps: _popoverProps,
 		readOnly = false,
+		ref: _ref,
 		required = false,
+		size: _size,
+		style: _style,
+		triggerProps: _triggerProps,
 		unavailableDateMessage = 'Дата недоступна для выбора',
 		value: valueProp,
+		...rootProps
 	} = props;
+	const inputOnBlur = inputProps?.onBlur;
+	const inputOnChange = inputProps?.onChange;
+	const inputOnKeyDown = inputProps?.onKeyDown;
+	const inputAriaDescribedBy = inputProps?.['aria-describedby'];
+	const inputAriaInvalid = inputProps?.['aria-invalid'];
+
+	const controlRef = useRef<HTMLDivElement>(null);
+	const formatDateRef = useRef(formatDate);
+	formatDateRef.current = formatDate;
+
 	const generatedInputId = useId();
 	const inputId = inputIdProp ?? generatedInputId;
 	const helperTextId = `${inputId}-helper-text`;
+	const isInteractionDisabled = disabled || readOnly;
 	const isValueControlled = valueProp !== undefined;
 	const isOpenControlled = openProp !== undefined;
 	const isMonthControlled = monthProp !== undefined;
+
 	const [uncontrolledValue, setUncontrolledValue] = useState<Date | null>(
 		defaultValue,
 	);
-	const selectedDate = isValueControlled ? valueProp : uncontrolledValue;
-	const initialDate = isValidDate(selectedDate) ? selectedDate : null;
+	const rawSelectedDate = isValueControlled ? valueProp : uncontrolledValue;
+	const selectedDate = isValidDate(rawSelectedDate) ? rawSelectedDate : null;
+	const selectedDateTime = selectedDate ? selectedDate.getTime() : null;
+	const prevSelectedDateTimeRef = useRef(selectedDateTime);
+
 	const [inputValue, setInputValue] = useState(() =>
-		initialDate ? formatDate(initialDate) : '',
+		selectedDate ? formatDate(selectedDate) : '',
 	);
 	const [internalError, setInternalError] = useState<ReactNode | null>(null);
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
-	const isOpen = isOpenControlled ? openProp : uncontrolledOpen;
+	const rawOpen = isOpenControlled ? openProp : uncontrolledOpen;
+	const isOpen = isInteractionDisabled ? false : rawOpen;
+
 	const [uncontrolledMonth, setUncontrolledMonth] = useState(() =>
-		isValidDate(initialDate)
-			? initialDate
+		selectedDate
+			? selectedDate
 			: isValidDate(defaultMonth)
 				? defaultMonth
 				: new Date(),
 	);
-	const displayedMonth = isMonthControlled ? monthProp : uncontrolledMonth;
+	const displayedMonth =
+		isMonthControlled && isValidDate(monthProp) ? monthProp : uncontrolledMonth;
 	const disabledMatchers = useMemo(
 		() => getDisabledMatchers(calendarProps?.disabled, min, max),
 		[calendarProps?.disabled, max, min],
 	);
 
-	const setInputElementRef = useCallback(
-		(element: HTMLInputElement | null) => assignRef(inputRef, element),
-		[inputRef],
-	);
-
 	const setOpen = useCallback(
 		(nextOpen: boolean) => {
+			if (isInteractionDisabled && nextOpen) {
+				return;
+			}
+
 			if (!isOpenControlled) {
 				setUncontrolledOpen(nextOpen);
 			}
 
 			onOpenChange?.(nextOpen);
 		},
-		[isOpenControlled, onOpenChange],
+		[isInteractionDisabled, isOpenControlled, onOpenChange],
 	);
 
 	const setDisplayedMonth = useCallback(
@@ -116,10 +142,10 @@ export const useLogic = (props: DatePickerProps) => {
 		(nextValue: Date | null, details: DatePickerValueChangeDetails) => {
 			if (!isValueControlled) {
 				setUncontrolledValue(nextValue);
-			}
 
-			if (nextValue) {
-				setDisplayedMonth(nextValue);
+				if (nextValue) {
+					setDisplayedMonth(nextValue);
+				}
 			}
 
 			onValueChange?.(nextValue, details);
@@ -132,15 +158,14 @@ export const useLogic = (props: DatePickerProps) => {
 			const normalizedInput = input.trim();
 
 			if (!normalizedInput) {
-				if (required) {
-					setInternalError(invalidDateMessage);
-					return;
-				}
-
 				setInternalError(null);
 
-				if (isValidDate(selectedDate)) {
+				if (selectedDate) {
 					commitValue(null, { event, source: 'clear' });
+				}
+
+				if (isValueControlled) {
+					setInputValue(selectedDate ? formatDate(selectedDate) : '');
 				}
 				return;
 			}
@@ -159,17 +184,16 @@ export const useLogic = (props: DatePickerProps) => {
 
 			setInternalError(null);
 
-			if (
-				!isSameDate(parsedDate, isValidDate(selectedDate) ? selectedDate : null)
-			) {
+			if (!isSameDate(parsedDate, selectedDate)) {
 				commitValue(parsedDate, { event, source: 'input' });
 			}
+
 			setInputValue(
-				formatDate(
-					isValueControlled && isValidDate(selectedDate)
-						? selectedDate
-						: parsedDate,
-				),
+				isValueControlled
+					? selectedDate
+						? formatDate(selectedDate)
+						: ''
+					: formatDate(parsedDate),
 			);
 		},
 		[
@@ -179,7 +203,6 @@ export const useLogic = (props: DatePickerProps) => {
 			invalidDateMessage,
 			isValueControlled,
 			parseDate,
-			required,
 			selectedDate,
 			unavailableDateMessage,
 		],
@@ -187,57 +210,96 @@ export const useLogic = (props: DatePickerProps) => {
 
 	const handleInputChange = useCallback(
 		(event: ChangeEvent<HTMLInputElement>) => {
-			inputProps?.onChange?.(event);
+			inputOnChange?.(event);
+
+			if (isInteractionDisabled) {
+				return;
+			}
+
 			setInputValue(event.target.value);
 			setInternalError(null);
 		},
-		[inputProps],
+		[inputOnChange, isInteractionDisabled],
 	);
 
 	const handleInputBlur = useCallback(
 		(event: FocusEvent<HTMLInputElement>) => {
-			inputProps?.onBlur?.(event);
+			inputOnBlur?.(event);
+
+			if (isInteractionDisabled) {
+				return;
+			}
+
 			validateInput(event.currentTarget.value, event);
 		},
-		[inputProps, validateInput],
+		[inputOnBlur, isInteractionDisabled, validateInput],
 	);
 
 	const handleInputKeyDown = useCallback(
 		(event: KeyboardEvent<HTMLInputElement>) => {
-			inputProps?.onKeyDown?.(event);
+			inputOnKeyDown?.(event);
 
-			if (event.defaultPrevented) {
+			if (event.defaultPrevented || isInteractionDisabled) {
 				return;
 			}
 
 			if (event.key === 'Enter') {
 				event.preventDefault();
-				event.currentTarget.blur();
+				validateInput(event.currentTarget.value, event);
 			} else if (event.key === 'Escape') {
-				setInputValue(
-					isValidDate(selectedDate) ? formatDate(selectedDate) : '',
-				);
-				setInternalError(null);
+				const committedText = selectedDate ? formatDate(selectedDate) : '';
+				const hasPendingChanges =
+					inputValue !== committedText || internalError !== null;
+
+				if (hasPendingChanges || isOpen) {
+					event.stopPropagation();
+				}
+
+				if (hasPendingChanges) {
+					setInputValue(committedText);
+					setInternalError(null);
+				}
+
+				if (isOpen) {
+					setOpen(false);
+				}
 			}
 		},
-		[formatDate, inputProps, selectedDate],
+		[
+			formatDate,
+			inputOnKeyDown,
+			inputValue,
+			internalError,
+			isInteractionDisabled,
+			isOpen,
+			selectedDate,
+			setOpen,
+			validateInput,
+		],
 	);
 
 	const handleCalendarSelect: OnSelectHandler<Date | undefined> = useCallback(
 		(nextDate, _triggerDate, _modifiers, event) => {
-			if (!nextDate && required) {
+			if (isInteractionDisabled || (!nextDate && required)) {
 				return;
 			}
 
+			const resolvedDate = nextDate ?? null;
 			setInternalError(null);
-			commitValue(nextDate ?? null, {
+			commitValue(resolvedDate, {
 				event,
-				source: nextDate ? 'calendar' : 'clear',
+				source: resolvedDate ? 'calendar' : 'clear',
 			});
 
-			if (!isValueControlled) {
-				setInputValue(nextDate ? formatDate(nextDate) : '');
-			}
+			setInputValue(
+				isValueControlled
+					? selectedDate
+						? formatDate(selectedDate)
+						: ''
+					: resolvedDate
+						? formatDate(resolvedDate)
+						: '',
+			);
 
 			if (closeOnSelect) {
 				setOpen(false);
@@ -247,30 +309,59 @@ export const useLogic = (props: DatePickerProps) => {
 			closeOnSelect,
 			commitValue,
 			formatDate,
+			isInteractionDisabled,
 			isValueControlled,
 			required,
+			selectedDate,
 			setOpen,
 		],
 	);
 
 	useEffect(() => {
-		const nextDate = isValidDate(selectedDate) ? selectedDate : null;
-		setInputValue(nextDate ? formatDate(nextDate) : '');
+		if (prevSelectedDateTimeRef.current === selectedDateTime) {
+			return;
+		}
+
+		prevSelectedDateTimeRef.current = selectedDateTime;
+
+		const nextDate =
+			selectedDateTime !== null ? new Date(selectedDateTime) : null;
+		setInputValue(nextDate ? formatDateRef.current(nextDate) : '');
 		setInternalError(null);
 
 		if (nextDate && !isMonthControlled) {
 			setUncontrolledMonth(nextDate);
 		}
-	}, [formatDate, isMonthControlled, selectedDate]);
+	}, [isMonthControlled, selectedDateTime]);
 
 	useEffect(() => {
-		if ((disabled || readOnly) && isOpen) {
-			setOpen(false);
+		if (isInteractionDisabled && rawOpen) {
+			if (!isOpenControlled) {
+				setUncontrolledOpen(false);
+			}
+
+			onOpenChange?.(false);
 		}
-	}, [disabled, isOpen, readOnly, setOpen]);
+	}, [isInteractionDisabled, isOpenControlled, onOpenChange, rawOpen]);
+
+	const displayedHelperText = internalError ?? helperText;
+	const isInvalid = Boolean(internalError) || error;
+	const ariaInvalid = isInvalid ? true : inputAriaInvalid;
+	const describedBy =
+		[
+			inputAriaDescribedBy,
+			displayedHelperText != null ? helperTextId : undefined,
+		]
+			.filter(Boolean)
+			.join(' ') || undefined;
 
 	return {
+		ariaInvalid,
+		controlRef,
+		describedBy,
+		disabled,
 		disabledMatchers,
+		displayedHelperText,
 		displayedMonth,
 		handleCalendarSelect,
 		handleInputBlur,
@@ -280,10 +371,14 @@ export const useLogic = (props: DatePickerProps) => {
 		inputId,
 		inputValue,
 		internalError,
+		isInteractionDisabled,
+		isInvalid,
 		isOpen,
-		selectedDate: isValidDate(selectedDate) ? selectedDate : null,
+		readOnly,
+		required,
+		rootProps,
+		selectedDate,
 		setDisplayedMonth,
-		setInputElementRef,
 		setOpen,
 	};
 };

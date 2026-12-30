@@ -1,5 +1,11 @@
 # @max-ts/kit
 
+## 1.16.1
+
+### Patch Changes
+
+- Fix DatePicker controlled sync, readOnly, required, and keyboard behavior
+
 ## 1.16.0
 
 ### Minor Changes

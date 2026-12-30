@@ -8,6 +8,6 @@ export namespace PopoverProps {
 	export type Content = Popover.Popup.Props &
 		Pick<
 			Popover.Positioner.Props,
-			'align' | 'alignOffset' | 'side' | 'sideOffset'
+			'align' | 'alignOffset' | 'anchor' | 'side' | 'sideOffset'
 		>;
 }

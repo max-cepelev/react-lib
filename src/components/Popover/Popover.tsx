@@ -17,6 +17,7 @@ const Content = ({
 	className,
 	align = 'center',
 	alignOffset = 0,
+	anchor,
 	side = 'bottom',
 	sideOffset = 4,
 	...props
@@ -25,6 +26,7 @@ const Content = ({
 		<PopoverPrimitive.Positioner
 			align={align}
 			alignOffset={alignOffset}
+			anchor={anchor}
 			side={side}
 			sideOffset={sideOffset}
 			className={positioner}

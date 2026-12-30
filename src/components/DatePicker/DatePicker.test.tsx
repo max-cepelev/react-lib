@@ -308,4 +308,169 @@ describe('DatePicker', () => {
 		});
 		expect(screen.queryByTestId('calendar')).not.toBeInTheDocument();
 	});
+
+	it('reverts a rejected controlled input when value is null or cleared', () => {
+		const onValueChange = vi.fn();
+		const { rerender } = render(
+			<DatePicker value={null} onValueChange={onValueChange} />,
+		);
+		const input = screen.getByPlaceholderText('дд.мм.гггг');
+
+		fireEvent.change(input, { target: { value: '15.01.2026' } });
+		fireEvent.blur(input);
+		expect(onValueChange).toHaveBeenCalledWith(new Date(2026, 0, 15), {
+			event: expect.anything(),
+			source: 'input',
+		});
+		expect(input).toHaveValue('');
+
+		rerender(
+			<DatePicker
+				value={new Date(2026, 0, 15)}
+				onValueChange={onValueChange}
+			/>,
+		);
+		expect(input).toHaveValue('15.01.2026');
+
+		fireEvent.change(input, { target: { value: '' } });
+		fireEvent.blur(input);
+		expect(onValueChange).toHaveBeenLastCalledWith(null, {
+			event: expect.anything(),
+			source: 'clear',
+		});
+		expect(input).toHaveValue('15.01.2026');
+	});
+
+	it('resets invalid text when re-selecting the same controlled date in calendar', () => {
+		const controlledDate = new Date(2026, 0, 15);
+		const onValueChange = vi.fn();
+		render(
+			<DatePicker
+				defaultOpen
+				value={controlledDate}
+				onValueChange={onValueChange}
+			/>,
+		);
+		const input = screen.getByPlaceholderText('дд.мм.гггг');
+
+		fireEvent.change(input, { target: { value: '32.01.2026' } });
+		fireEvent.blur(input);
+		expect(screen.getByRole('alert')).toBeInTheDocument();
+
+		fireEvent.click(screen.getByRole('button', { name: '15 января 2026' }));
+		expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+		expect(input).toHaveValue('15.01.2026');
+	});
+
+	it('preserves user typing across rerenders with equivalent Date instances and inline formatDate', () => {
+		const { rerender } = render(
+			<DatePicker
+				value={new Date(2026, 0, 10)}
+				formatDate={(date) =>
+					`${String(date.getDate()).padStart(2, '0')}.${String(
+						date.getMonth() + 1,
+					).padStart(2, '0')}.${date.getFullYear()}`
+				}
+			/>,
+		);
+		const input = screen.getByPlaceholderText('дд.мм.гггг');
+
+		fireEvent.change(input, { target: { value: '15.0' } });
+		rerender(
+			<DatePicker
+				value={new Date(2026, 0, 10)}
+				formatDate={(date) =>
+					`${String(date.getDate()).padStart(2, '0')}.${String(
+						date.getMonth() + 1,
+					).padStart(2, '0')}.${date.getFullYear()}`
+				}
+			/>,
+		);
+
+		expect(input).toHaveValue('15.0');
+	});
+
+	it('does not show an invalid-date alert when blurring an empty required field', () => {
+		render(<DatePicker label="Дата" required />);
+		const input = screen.getByLabelText('Дата');
+		const trigger = screen.getByRole('button', { name: 'Открыть календарь' });
+
+		fireEvent.focus(input);
+		fireEvent.blur(input, { relatedTarget: trigger });
+		fireEvent.click(trigger);
+
+		expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+		expect(screen.getByTestId('calendar')).toBeInTheDocument();
+	});
+
+	it('keeps readOnly inputs non-interactive and never renders the popover open', () => {
+		const onValueChange = vi.fn();
+		render(
+			<DatePicker
+				data-testid="date-picker"
+				readOnly
+				required
+				defaultOpen
+				defaultValue={new Date(2026, 0, 10)}
+				onValueChange={onValueChange}
+			/>,
+		);
+
+		const root = screen.getByTestId('date-picker');
+		const input = screen.getByPlaceholderText('дд.мм.гггг');
+		const trigger = screen.getByRole('button', { name: 'Открыть календарь' });
+
+		expect(root).toHaveAttribute('data-readonly', '');
+		expect(input).toHaveAttribute('readonly');
+		expect(input).not.toBeDisabled();
+		expect(trigger).toBeDisabled();
+		expect(screen.queryByTestId('calendar')).not.toBeInTheDocument();
+
+		fireEvent.change(input, { target: { value: '' } });
+		fireEvent.blur(input);
+		expect(input).toHaveValue('10.01.2026');
+		expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+		expect(onValueChange).not.toHaveBeenCalled();
+	});
+
+	it('commits on Enter without blurring and reverts + closes on Escape without bubbling', () => {
+		const onValueChange = vi.fn();
+		const onBlur = vi.fn();
+		const onParentKeyDown = vi.fn();
+
+		render(
+			// biome-ignore lint/a11y/noStaticElementInteractions: test wrapper verifies Escape stopPropagation.
+			<div onKeyDown={onParentKeyDown}>
+				<DatePicker
+					defaultOpen
+					defaultValue={new Date(2026, 0, 10)}
+					inputProps={{ onBlur }}
+					onValueChange={onValueChange}
+				/>
+			</div>,
+		);
+		const input = screen.getByPlaceholderText('дд.мм.гггг');
+
+		input.focus();
+		fireEvent.change(input, { target: { value: '15.01.2026' } });
+		fireEvent.keyDown(input, { key: 'Enter' });
+
+		expect(input).toHaveFocus();
+		expect(onBlur).not.toHaveBeenCalled();
+		expect(onValueChange).toHaveBeenCalledWith(new Date(2026, 0, 15), {
+			event: expect.anything(),
+			source: 'input',
+		});
+
+		onParentKeyDown.mockClear();
+		fireEvent.change(input, { target: { value: '99.99.2026' } });
+		fireEvent.keyDown(input, { key: 'Escape' });
+
+		expect(input).toHaveValue('15.01.2026');
+		expect(screen.queryByTestId('calendar')).not.toBeInTheDocument();
+		expect(onParentKeyDown).not.toHaveBeenCalled();
+
+		fireEvent.keyDown(input, { key: 'Escape' });
+		expect(onParentKeyDown).toHaveBeenCalledTimes(1);
+	});
 });

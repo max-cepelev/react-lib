@@ -15,44 +15,26 @@ export const DatePicker = (props: DatePickerProps) => {
 		calendarProps = {},
 		className,
 		contentProps = {},
-		disabled = false,
-		error = false,
 		fullWidth = false,
-		helperText,
 		inputProps = {},
+		inputRef,
 		label,
 		name,
 		openCalendarLabel = 'Открыть календарь',
 		placeholder = 'дд.мм.гггг',
 		popoverProps = {},
-		readOnly = false,
 		ref,
-		required = false,
 		size = 'medium',
 		style,
 		triggerProps = {},
-		value: _value,
-		defaultValue: _defaultValue,
-		onValueChange: _onValueChange,
-		open: _open,
-		defaultOpen: _defaultOpen,
-		onOpenChange: _onOpenChange,
-		month: _month,
-		defaultMonth: _defaultMonth,
-		onMonthChange: _onMonthChange,
-		inputId: _inputId,
-		inputRef: _inputRef,
-		min: _min,
-		max: _max,
-		formatDate: _formatDate,
-		parseDate: _parseDate,
-		invalidDateMessage: _invalidDateMessage,
-		unavailableDateMessage: _unavailableDateMessage,
-		closeOnSelect: _closeOnSelect,
-		...rootProps
 	} = props;
 	const {
+		ariaInvalid,
+		controlRef,
+		describedBy,
+		disabled,
 		disabledMatchers,
+		displayedHelperText,
 		displayedMonth,
 		handleCalendarSelect,
 		handleInputBlur,
@@ -62,15 +44,19 @@ export const DatePicker = (props: DatePickerProps) => {
 		inputId,
 		inputValue,
 		internalError,
+		isInteractionDisabled,
+		isInvalid,
 		isOpen,
+		readOnly,
+		required,
+		rootProps,
 		selectedDate,
 		setDisplayedMonth,
-		setInputElementRef,
 		setOpen,
 	} = useLogic(props);
 	const {
-		'aria-describedby': inputAriaDescribedBy,
-		'aria-invalid': inputAriaInvalid,
+		'aria-describedby': _inputAriaDescribedBy,
+		'aria-invalid': _inputAriaInvalid,
 		className: inputClassName,
 		inputMode,
 		onBlur: _inputOnBlur,
@@ -86,30 +72,19 @@ export const DatePicker = (props: DatePickerProps) => {
 	} = triggerProps;
 	const {
 		align = 'end',
-		alignOffset = -10,
+		alignOffset = 0,
+		anchor,
 		side = 'bottom',
 		...restContentProps
 	} = contentProps;
-	const displayedHelperText = internalError ?? helperText;
-	const isInvalid = Boolean(internalError) || error;
-	const describedBy = [
-		inputAriaDescribedBy,
-		displayedHelperText != null ? helperTextId : undefined,
-	]
-		.filter(Boolean)
-		.join(' ');
-	const isInteractionDisabled = disabled || readOnly;
 
 	return (
-		<Popover
-			{...popoverProps}
-			open={isOpen}
-			onOpenChange={(nextOpen) => setOpen(nextOpen)}
-		>
+		<Popover {...popoverProps} open={isOpen} onOpenChange={setOpen}>
 			<div
 				{...rootProps}
 				data-slot="date-picker"
 				data-disabled={disabled ? '' : undefined}
+				data-readonly={readOnly ? '' : undefined}
 				data-invalid={isInvalid ? '' : undefined}
 				ref={ref}
 				style={style}
@@ -127,6 +102,7 @@ export const DatePicker = (props: DatePickerProps) => {
 				)}
 
 				<InputGroup
+					ref={controlRef}
 					data-slot="date-picker-control"
 					data-size={size}
 					className={styles.control}
@@ -134,7 +110,7 @@ export const DatePicker = (props: DatePickerProps) => {
 					<InputGroup.Input
 						{...restInputProps}
 						data-slot="date-picker-input"
-						ref={setInputElementRef}
+						ref={inputRef}
 						id={inputId}
 						name={name}
 						type="text"
@@ -144,8 +120,8 @@ export const DatePicker = (props: DatePickerProps) => {
 						disabled={disabled}
 						readOnly={readOnly}
 						required={required}
-						aria-invalid={isInvalid || inputAriaInvalid || undefined}
-						aria-describedby={describedBy || undefined}
+						aria-invalid={ariaInvalid}
+						aria-describedby={describedBy}
 						className={inputClassName}
 						onChange={handleInputChange}
 						onBlur={handleInputBlur}
@@ -190,6 +166,7 @@ export const DatePicker = (props: DatePickerProps) => {
 				data-slot="date-picker-content"
 				align={align}
 				alignOffset={alignOffset}
+				anchor={anchor ?? controlRef}
 				side={side}
 			>
 				<div data-slot="date-picker-calendar">
